@@ -52,9 +52,6 @@ export default function ChartAnimation() {
   // Scale data to fit chart dimensions
   const xScale = (x: number) =>
     (x / (data.length - 1)) * (chartWidth - padding * 2) + padding;
-  const yScale = (y: number) =>
-    chartHeight - padding - (y / 100) * (chartHeight - padding * 2);
-
   const barWidth = ((chartWidth - padding * 2) / data.length) * 0.7;
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Img } from "remotion";
 
 interface KenBurnsProps {
   imageUrl?: string;
@@ -27,7 +28,7 @@ export const KenBurns: React.FC<KenBurnsProps> = ({
         overflow: "hidden",
       }}
     >
-      <img
+      <Img
         src={imageUrl}
         style={{
           width: "100%",
@@ -36,7 +37,7 @@ export const KenBurns: React.FC<KenBurnsProps> = ({
           animation: `kenBurns ${duration}s ease-out forwards`,
         }}
       />
-      <style jsx>{`
+      <style>{`
         @keyframes kenBurns {
           0% {
             transform: scale(1) translate(0, 0);

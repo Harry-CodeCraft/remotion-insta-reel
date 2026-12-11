@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import Image from "next/image";
+import { Img } from "remotion";
 interface ParallaxPanProps {
   imageUrl?: string;
   duration?: number;
@@ -50,12 +50,8 @@ export const ParallaxPan: React.FC<ParallaxPanProps> = ({
         overflow: "hidden",
       }}
     >
-      <Image
+      <Img
         src={imageUrl}
-        width={800}
-        height={450}
-        unoptimized={true}
-        alt="Parallax Pan"
         style={{
           width: "100%",
           height: "100%",
@@ -63,7 +59,7 @@ export const ParallaxPan: React.FC<ParallaxPanProps> = ({
           animation: `parallaxPan ${duration}s ease-out infinite alternate`,
         }}
       />
-      <style jsx>{`
+      <style>{`
         @keyframes parallaxPan {
           ${getKeyframes()}
         }

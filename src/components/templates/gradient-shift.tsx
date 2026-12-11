@@ -4,7 +4,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 
 export default function GradientShift() {
   const frame = useCurrentFrame();
-  const { width, height, fps } = useVideoConfig();
+  const { fps } = useVideoConfig();
 
   const t = frame / fps;
 

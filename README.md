@@ -45,6 +45,32 @@ npx remotion render src/index.ts AI30DayCodingRoadmap out/coding-roadmap-final.m
 - **Composition settings:** edit [src/Composition.tsx](src/Composition.tsx) for `cardsStartDelayInFrames`, `backgroundVideoDurationInFrames`, `backgroundVideoSrc`, card position/size, and progress visibility.
 - **Glass UI:** see [src/components/glass/](src/components/glass/) and [src/compositions/GlassmorphismReel.tsx](src/compositions/GlassmorphismReel.tsx).
 
+## Reusable video + template overlays
+
+Use the `ReusableTemplateOverlay` composition in Remotion Studio:
+
+1. Put a new MP4/MOV file under `public/reels/`.
+2. Set `videoSrc` to `reels/filename.mp4`.
+3. Select `templateId`: `lower-third`, `animated-text`, `typewriter-subtitle`,
+   `chapter-title`, `quote-card`, `subscribe-reminder`, `notification-pop`,
+   or `end-card`.
+4. Set `overlayStartFrame`, `overlayDurationInFrames`, `primaryText`,
+   `secondaryText`, and `accentColor`.
+
+The composition and registry are in
+[src/compositions/ReusableTemplateOverlay.tsx](src/compositions/ReusableTemplateOverlay.tsx)
+and [src/templates/reusableTemplates.ts](src/templates/reusableTemplates.ts).
+
+### Template review
+
+Keep the reusable overlay set above. The remaining files under
+`src/components/templates/` are mainly standalone demos, charts, transitions,
+or decorative effects. Some use fixed text, external image URLs,
+browser-only CSS animations, or Next.js-specific APIs, so convert those
+templates to deterministic Remotion props and frame calculations before using
+them in production. Remove duplicate logo reveal variants and chart/effect
+variants unless they are part of a planned visual style.
+
 ## Quality check
 
 ```console

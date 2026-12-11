@@ -2,7 +2,17 @@
 
 import { useCurrentFrame, interpolate, spring, useVideoConfig } from "remotion";
 
-export default function ChapterTitle() {
+export type ChapterTitleProps = {
+  primaryText?: string;
+  secondaryText?: string;
+  accentColor?: string;
+};
+
+export default function ChapterTitle({
+  primaryText = "1",
+  secondaryText = "The Beginning",
+  accentColor = "#3b82f6",
+}: ChapterTitleProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -71,7 +81,7 @@ export default function ChapterTitle() {
           fontFamily: "Inter, sans-serif",
         }}
       >
-        1
+        {primaryText}
       </h1>
       <div
         style={{
@@ -87,7 +97,7 @@ export default function ChapterTitle() {
           style={{
             height: "1px",
             width: `${lineWidth}px`,
-            backgroundColor: "#3b82f6",
+            backgroundColor: accentColor,
           }}
         />
         <div
@@ -119,7 +129,7 @@ export default function ChapterTitle() {
           fontFamily: "Inter, sans-serif",
         }}
       >
-        The Beginning
+        {secondaryText}
       </p>
     </div>
   );

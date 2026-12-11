@@ -11,7 +11,7 @@
 
 "use client";
 
-import { spring, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
+import { spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 export default function PoppingText() {
   const frame = useCurrentFrame();

@@ -7,7 +7,6 @@ export default function FilmBurn() {
   const { fps } = useVideoConfig();
 
   const totalFrames = fps * 3;
-  const progress = Math.min(frame / totalFrames, 1);
 
   // Peak at mid-animation
   const intensity = interpolate(frame, [0, totalFrames * 0.5, totalFrames], [0, 0.85, 0], {

@@ -2,7 +2,17 @@
 
 import { useCurrentFrame, interpolate, spring, useVideoConfig } from "remotion";
 
-export default function SubscribeReminder() {
+export type SubscribeReminderProps = {
+  primaryText?: string;
+  secondaryText?: string;
+  accentColor?: string;
+};
+
+export default function SubscribeReminder({
+  primaryText = "Subscribe",
+  secondaryText = "@CreativeStudio",
+  accentColor = "#3b82f6",
+}: SubscribeReminderProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -70,7 +80,7 @@ export default function SubscribeReminder() {
             width: "28px",
             height: "28px",
             borderRadius: "50%",
-            backgroundColor: "#3b82f6",
+            backgroundColor: accentColor,
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -88,7 +98,7 @@ export default function SubscribeReminder() {
               fontFamily: "Inter, sans-serif",
             }}
           >
-            Subscribe
+            {primaryText}
           </span>
           <span
             style={{
@@ -97,7 +107,7 @@ export default function SubscribeReminder() {
               fontFamily: "Inter, sans-serif",
             }}
           >
-            @CreativeStudio
+            {secondaryText}
           </span>
         </div>
       </div>

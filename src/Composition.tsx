@@ -5,6 +5,7 @@ import {
 } from "./compositions/GlassmorphismReel";
 import { RoadmapOverlay } from "./compositions/RoadmapOverlay";
 import { reelCards } from "./data/reelCards";
+import { ReusableTemplateOverlay } from "./compositions/ReusableTemplateOverlay";
 
 export const GlassmorphismReelComposition = () => {
   const cardsStartDelayInFrames = 300; // e.g. 150 for a 5-second delay at 30fps
@@ -48,7 +49,7 @@ export const AI30DayCodingRoadmapComposition = () => {
       width={1080}
       height={1920}
       defaultProps={{
-        videoSrc: "reels/1796908066516125.mp4",
+        videoSrc: "reels/IMG_5574.MOV",
         videoDurationSeconds: 55.95733333333333,
         timings: {
           codeWithAiStartSeconds: 10,
@@ -68,6 +69,28 @@ export const AI30DayCodingRoadmapComposition = () => {
         return {
           durationInFrames: Math.ceil(props.videoDurationSeconds * 30),
         };
+      }}
+    />
+  );
+};
+
+export const ReusableTemplateOverlayComposition = () => {
+  return (
+    <Composition
+      id="ReusableTemplateOverlay"
+      component={ReusableTemplateOverlay}
+      durationInFrames={30 * 60}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{
+        videoSrc: "reels/fde-talking-head.mp4",
+        templateId: "lower-third" as const,
+        overlayStartFrame: 30,
+        overlayDurationInFrames: 150,
+        primaryText: "John Smith",
+        secondaryText: "Senior Producer",
+        accentColor: "#3b82f6",
       }}
     />
   );

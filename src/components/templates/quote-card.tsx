@@ -2,7 +2,17 @@
 
 import { useCurrentFrame, interpolate } from "remotion";
 
-export default function QuoteCard() {
+export type QuoteCardProps = {
+  primaryText?: string;
+  secondaryText?: string;
+  accentColor?: string;
+};
+
+export default function QuoteCard({
+  primaryText = "Design is not just what it looks like. Design is how it works.",
+  secondaryText = "Steve Jobs",
+  accentColor = "#3b82f6",
+}: QuoteCardProps) {
   const frame = useCurrentFrame();
 
   const quoteMarkOpacity = interpolate(frame, [0, 15], [0, 1], {
@@ -41,7 +51,7 @@ export default function QuoteCard() {
     >
       <span
         style={{
-          color: "#3b82f6",
+          color: accentColor,
           fontSize: "6rem",
           fontWeight: 700,
           lineHeight: 1,
@@ -66,7 +76,7 @@ export default function QuoteCard() {
           fontStyle: "italic",
         }}
       >
-        Design is not just what it looks like. Design is how it works.
+        {primaryText}
       </p>
       <p
         style={{
@@ -80,7 +90,7 @@ export default function QuoteCard() {
           fontFamily: "Inter, sans-serif",
         }}
       >
-        — Steve Jobs
+        — {secondaryText}
       </p>
     </div>
   );

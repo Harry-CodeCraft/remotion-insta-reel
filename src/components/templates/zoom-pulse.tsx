@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import Image from "next/image";
+import { Img } from "remotion";
 interface ZoomPulseProps {
   imageUrl?: string;
   duration?: number;
@@ -25,12 +25,8 @@ export const ZoomPulse: React.FC<ZoomPulseProps> = ({
         overflow: "hidden",
       }}
     >
-      <Image
+      <Img
         src={imageUrl}
-        width={800}
-        height={450}
-        unoptimized={true}
-        alt="Zoom Pulse"
         style={{
           width: "100%",
           height: "100%",
@@ -38,7 +34,7 @@ export const ZoomPulse: React.FC<ZoomPulseProps> = ({
           animation: `zoomPulse ${duration}s ease-in-out infinite`,
         }}
       />
-      <style jsx>{`
+      <style>{`
         @keyframes zoomPulse {
           0%,
           100% {

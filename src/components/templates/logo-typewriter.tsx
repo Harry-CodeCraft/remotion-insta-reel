@@ -1,6 +1,6 @@
 "use client";
 
-import { useCurrentFrame, useVideoConfig, spring, interpolate } from "remotion";
+import { useCurrentFrame, useVideoConfig, spring } from "remotion";
 
 export default function LogoTypewriter() {
   const frame = useCurrentFrame();

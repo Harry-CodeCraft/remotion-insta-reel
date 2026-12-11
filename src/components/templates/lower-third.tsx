@@ -13,7 +13,17 @@
 
 import { spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-export default function LowerThird() {
+export type LowerThirdProps = {
+  primaryText?: string;
+  secondaryText?: string;
+  accentColor?: string;
+};
+
+export default function LowerThird({
+  primaryText = "John Smith",
+  secondaryText = "Senior Producer",
+  accentColor = "#3b82f6",
+}: LowerThirdProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -71,7 +81,7 @@ export default function LowerThird() {
           style={{
             width: 200,
             height: 3,
-            background: "linear-gradient(90deg, #3b82f6, #4361ee)",
+            background: `linear-gradient(90deg, ${accentColor}, #4361ee)`,
             transform: `translateX(${accentSlide}px)`,
             borderRadius: 2,
             marginBottom: 4,
@@ -87,7 +97,7 @@ export default function LowerThird() {
           <div
             style={{
               width: 4,
-              background: "#3b82f6",
+              background: accentColor,
               borderRadius: "2px 0 0 2px",
             }}
           />
@@ -107,7 +117,7 @@ export default function LowerThird() {
                 letterSpacing: "0.02em",
               }}
             >
-              John Smith
+              {primaryText}
             </div>
             <div
               style={{
@@ -119,7 +129,7 @@ export default function LowerThird() {
                 letterSpacing: "0.05em",
               }}
             >
-              Senior Producer
+              {secondaryText}
             </div>
           </div>
         </div>

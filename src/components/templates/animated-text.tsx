@@ -13,11 +13,19 @@
 
 import { spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-export default function AnimatedText() {
+export type AnimatedTextProps = {
+  primaryText?: string;
+  accentColor?: string;
+};
+
+export default function AnimatedText({
+  primaryText = "Hello Remotion",
+  accentColor = "#ffffff",
+}: AnimatedTextProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const text = "Hello Remotion".split("");
+  const text = primaryText.split("");
 
   return (
     <div
@@ -63,7 +71,7 @@ export default function AnimatedText() {
             style={{
               display: "inline-block",
               opacity,
-              color: "white",
+              color: accentColor,
               fontSize: "5rem",
               fontWeight: "bold",
               transform: `translateY(${y}px) rotate(${rotate}deg)`,

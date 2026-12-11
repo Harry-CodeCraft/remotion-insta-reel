@@ -11,11 +11,10 @@
 
 "use client";
 
-import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, useCurrentFrame } from "remotion";
 
 export default function CircularProgress() {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
   // Calculate progress based on frame
   const progress = interpolate(frame % 90, [0, 90], [0, 100], {

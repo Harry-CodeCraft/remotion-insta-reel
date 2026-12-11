@@ -13,10 +13,18 @@
 
 import { interpolate, useCurrentFrame } from "remotion";
 
-export default function TypewriterSubtitle() {
+export type TypewriterSubtitleProps = {
+  primaryText?: string;
+  accentColor?: string;
+};
+
+export default function TypewriterSubtitle({
+  primaryText = "I like typing...",
+  accentColor = "#60a5fa",
+}: TypewriterSubtitleProps) {
   const frame = useCurrentFrame();
 
-  const text = "I like typing...";
+  const text = primaryText;
   const visibleCharacters = Math.floor(
     interpolate(frame, [0, 45], [0, text.length], {
       extrapolateRight: "clamp",
@@ -39,9 +47,6 @@ export default function TypewriterSubtitle() {
         .slice(0, visibleCharacters)
         .split("")
         .map((char, index) => {
-          const hue = 210 + (index * 40) / text.length;
-          const isGlitching = frame % 30 === 0 && Math.random() > 0.7;
-
           return (
             <span
               key={index}
@@ -62,7 +67,7 @@ export default function TypewriterSubtitle() {
       <span
         style={{
           fontSize: "3rem",
-          color: "#60a5fa",
+          color: accentColor,
           opacity: frame % 15 < 7 ? 1 : 0,
 
           marginLeft: "0.2rem",

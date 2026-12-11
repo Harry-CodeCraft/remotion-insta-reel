@@ -10,11 +10,10 @@
 
 "use client";
 
-import { useCurrentFrame, interpolate, useVideoConfig } from "remotion";
+import { useCurrentFrame, interpolate } from "remotion";
 
 export default function RotatingCarousel() {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
   const cards = ["Feature 1", "Feature 2", "Feature 3", "Feature 4"];
   const rotationSpeed = 0.015;
