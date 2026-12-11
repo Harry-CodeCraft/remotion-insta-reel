@@ -26,11 +26,11 @@ export const GlassReflection: React.FC = () => {
           position: "absolute",
           inset: -40,
           background: `linear-gradient(115deg,
-            rgba(255,255,255,0) 0%,
-            rgba(255,255,255,0) ${sweepX - 18}%,
-            rgba(255,255,255,${sheenOpacity}) ${sweepX}%,
-            rgba(255,255,255,0) ${sweepX + 18}%,
-            rgba(255,255,255,0) 100%)`,
+            rgba(255,226,236,0) 0%,
+            rgba(255,226,236,0) ${sweepX - 18}%,
+            rgba(255,226,236,${sheenOpacity}) ${sweepX}%,
+            rgba(255,226,236,0) ${sweepX + 18}%,
+            rgba(255,226,236,0) 100%)`,
           mixBlendMode: "screen",
         }}
       />
@@ -43,7 +43,7 @@ export const GlassReflection: React.FC = () => {
           height: "42%",
           borderRadius: "23px 23px 60% 60%",
           background:
-            "linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 55%, rgba(255,255,255,0) 100%)",
+            "linear-gradient(180deg, rgba(255,226,236,0.2) 0%, rgba(255,226,236,0.035) 55%, rgba(255,226,236,0) 100%)",
           opacity: 0.7,
         }}
       />
@@ -53,7 +53,7 @@ export const GlassReflection: React.FC = () => {
           inset: 0,
           borderRadius: 24,
           boxShadow:
-            "inset 1px 1px 0 rgba(255,255,255,0.18), inset -1px -1px 0 rgba(255,255,255,0.06)",
+            "inset 1px 1px 0 rgba(255,226,236,0.2), inset -1px -1px 0 rgba(255,226,236,0.08)",
         }}
       />
     </AbsoluteFill>

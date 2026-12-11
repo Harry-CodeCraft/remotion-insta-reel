@@ -132,9 +132,9 @@ export const GlassCardHeader: React.FC<GlassCardHeaderProps> = ({
               alignItems: "center",
               justifyContent: "center",
               color: "rgba(255,255,255,0.92)",
-              background: "rgba(255,255,255,0.12)",
-              border: "1px solid rgba(255,255,255,0.22)",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.2)",
+              background: "rgba(112, 24, 55, 0.46)",
+              border: "1px solid rgba(255, 226, 236, 0.24)",
+              boxShadow: "inset 0 1px 0 rgba(255, 238, 244, 0.2)",
               flexShrink: 0,
             }}
           >

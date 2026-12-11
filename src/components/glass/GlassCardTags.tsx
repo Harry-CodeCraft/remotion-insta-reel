@@ -50,9 +50,9 @@ export const GlassCardTags: React.FC<GlassCardTagsProps> = ({
               fontWeight: 600,
               letterSpacing: "0.01em",
               color: "rgba(255,255,255,0.92)",
-              background: "rgba(255,255,255,0.14)",
-              border: "1px solid rgba(255,255,255,0.22)",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18)",
+              background: "rgba(103, 19, 49, 0.48)",
+              border: "1px solid rgba(255, 226, 236, 0.24)",
+              boxShadow: "inset 0 1px 0 rgba(255, 238, 244, 0.18)",
               opacity: opacity * enterProgress,
               transform: `translateY(${y}px) scale(${scale})`,
             }}

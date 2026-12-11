@@ -1,5 +1,13 @@
-import { GlassmorphismReelComposition } from "./Composition";
+import {
+  AI30DayCodingRoadmapComposition,
+  GlassmorphismReelComposition,
+} from "./Composition";
 
 export const RemotionRoot: React.FC = () => {
-  return <GlassmorphismReelComposition />;
+  return (
+    <>
+      <GlassmorphismReelComposition />
+      <AI30DayCodingRoadmapComposition />
+    </>
+  );
 };

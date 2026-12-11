@@ -163,22 +163,28 @@ export const GlassmorphismReel: React.FC<GlassmorphismReelProps> = ({
           isRendering ? (
             <OffthreadVideo
               src={bgSrc}
+              audioStreamIndex={0}
+              muted={false}
               pauseWhenBuffering
               style={{
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
               }}
+              volume={1}
             />
           ) : (
             <Video
               src={bgSrc}
+              audioStreamIndex={0}
+              muted={false}
               pauseWhenBuffering
               style={{
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
               }}
+              volume={1}
             />
           )
         ) : (

@@ -187,18 +187,18 @@ export const GlassCard: React.FC<GlassCardProps> = ({
             </AbsoluteFill>
           )}
 
-          {/* Foggy glass tint and backdrop blur (diffuses background, keeps translucent frosted look) */}
+          {/* Dark cherry tint and backdrop blur keep the background softly diffused. */}
           <div
             style={{
               position: "relative",
               background:
-                "linear-gradient(145deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.10) 100%)",
-              backdropFilter: "blur(18px) saturate(1.25)",
-              WebkitBackdropFilter: "blur(18px) saturate(1.25)",
-              border: "1px solid rgba(255, 255, 255, 0.32)",
+                "linear-gradient(145deg, rgba(78, 13, 37, 0.74) 0%, rgba(35, 5, 19, 0.82) 100%)",
+              backdropFilter: "blur(18px) saturate(1.2)",
+              WebkitBackdropFilter: "blur(18px) saturate(1.2)",
+              border: "1px solid rgba(255, 226, 236, 0.3)",
               borderRadius: 24,
               boxShadow:
-                "0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.08)",
+                "0 16px 42px rgba(20, 0, 8, 0.4), inset 0 1px 0 rgba(255, 238, 244, 0.28), inset 0 -1px 0 rgba(75, 12, 37, 0.45)",
               padding: "28px 28px 24px",
               minHeight: 120,
             }}

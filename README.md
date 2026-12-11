@@ -18,10 +18,25 @@ npm run dev
 
 Opens Remotion Studio with the `GlassmorphismReel` composition.
 
+The `AI30DayCodingRoadmap` composition uses `public/reels/IMG_5574.MOV` as its
+full-length video and audio base, with transparent animated overlays. Change
+`videoSrc`, `videoDurationSeconds`, and the scene start/end times in
+[src/Composition.tsx](src/Composition.tsx) to use another recording or adjust
+the four sections. After `showcaseEndSeconds`, the roadmap overlays are replaced
+by the separate CTA outro while the source video continues.
+Scene animations automatically speed up when needed to finish within their
+configured time windows.
+
 ## Render
 
 ```console
 npx remotion render src/index.ts GlassmorphismReel out/glassmorphism-reel.mp4 --codec=h264 --overwrite
+```
+
+Render the coding-roadmap overlay:
+
+```console
+npx remotion render src/index.ts AI30DayCodingRoadmap out/coding-roadmap-final.mp4 --codec=h264 --overwrite
 ```
 
 ## Customize
