@@ -2,6 +2,7 @@ import {
   AI30DayCodingRoadmapComposition,
   GlassmorphismReelComposition,
   ReusableTemplateOverlayComposition,
+  FDE2027RoadmapComposition,
 } from "./Composition";
 
 export const RemotionRoot: React.FC = () => {
@@ -10,6 +11,7 @@ export const RemotionRoot: React.FC = () => {
       <GlassmorphismReelComposition />
       <AI30DayCodingRoadmapComposition />
       <ReusableTemplateOverlayComposition />
+      <FDE2027RoadmapComposition />
     </>
   );
 };

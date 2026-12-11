@@ -12,6 +12,7 @@
     "@huggingface/transformers": "4.2.0",
     "@remotion/cli": "4.0.539",
     "@remotion/whisper-webgpu": "4.0.539",
+    "mediabunny": "^1.62.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "remotion": "4.0.539"
@@ -28,7 +29,8 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "render:fde": "npx remotion render src/index.ts FDE2027Roadmap out/fde-2027-roadmap-1.mp4 --codec=h264 --overwrite"
   },
   "allowScripts": {
     "esbuild": false

@@ -39,6 +39,19 @@ Render the coding-roadmap overlay:
 npx remotion render src/index.ts AI30DayCodingRoadmap out/coding-roadmap-final.mp4 --codec=h264 --overwrite
 ```
 
+Render the FDE roadmap:
+
+```console
+npm run render:fde
+```
+
+For `FDE2027Roadmap`, the source video is selected in
+[src/Composition.tsx](src/Composition.tsx). Its duration is read from the
+selected video's metadata automatically; you do not need to set
+`videoDurationSeconds`. Edit phase boundaries in
+[src/data/fdeRoadmapConfig.ts](src/data/fdeRoadmapConfig.ts). Any scenes that
+extend beyond the source video are clipped at its end.
+
 ## Customize
 
 - **Cards/content/timing:** edit [src/data/reelCards.ts](src/data/reelCards.ts). Each card supports `duration` (frames @ 30fps), optional `startFrame`/`startSec`, `overlapAfter`, and `excludeFromProgress`.
