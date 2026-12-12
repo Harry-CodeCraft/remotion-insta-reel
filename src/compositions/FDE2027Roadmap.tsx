@@ -8,14 +8,11 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { FDEBulletChecklist } from "../components/fde-roadmap/FDEBulletChecklist";
 import { FDEIntro } from "../components/fde-roadmap/FDEIntro";
 import { FDEOutro } from "../components/fde-roadmap/FDEOutro";
 import { FDEProgressTracker } from "../components/fde-roadmap/FDEProgressTracker";
-import { FDEStep1 } from "../components/fde-roadmap/FDEStep1";
-import { FDEStep2 } from "../components/fde-roadmap/FDEStep2";
-import { FDEStep3 } from "../components/fde-roadmap/FDEStep3";
-import { FDEStep4 } from "../components/fde-roadmap/FDEStep4";
-import { FDEStep5 } from "../components/fde-roadmap/FDEStep5";
+import { FDEProjectStep } from "../components/fde-roadmap/FDEProjectStep";
 import {
   FDESceneAnimationProvider,
   FDE_FONT,
@@ -24,22 +21,68 @@ import {
   buildFDEFrameScenes,
   fdeRoadmapConfig,
   type FDEFrameScene,
-  type FDESceneKey,
 } from "../data/fdeRoadmapConfig";
 
 export type FDE2027RoadmapProps = {
   videoSrc?: string;
+  showVideoBackground?: boolean;
+  showProgressTracker?: boolean;
 };
 
-const sceneComponents: Record<
-  Exclude<FDESceneKey, "intro" | "outro">,
-  React.ComponentType
-> = {
-  step1: FDEStep1,
-  step2: FDEStep2,
-  step3: FDEStep3,
-  step4: FDEStep4,
-  step5: FDEStep5,
+const getSceneContent = (scene: FDEFrameScene, animationFrames: number) => {
+  if (scene.type === "intro") {
+    return (
+      <FDEIntro
+        watermark={scene.watermark}
+        topLine={scene.topLine}
+        titleLine1={scene.titleLine1}
+        titleLine2={scene.titleLine2}
+        subtitle={scene.subtitle}
+        label={scene.label}
+      />
+    );
+  }
+
+  if (scene.type === "step" && scene.layout === "checklist") {
+    return (
+      <FDEBulletChecklist
+        step={scene.stepNumber}
+        title={scene.title}
+        topics={scene.topics}
+      />
+    );
+  }
+
+  if (scene.type === "step" && scene.layout === "projects") {
+    return (
+      <FDEProjectStep
+        stepNumber={scene.stepNumber}
+        title={scene.title}
+        projects={scene.projects}
+      />
+    );
+  }
+
+  if (scene.type === "outro") {
+    return (
+      <FDEOutro
+        advantageEyebrow={scene.advantageEyebrow}
+        advantageTitleLine1={scene.advantageTitleLine1}
+        advantageTitleLine2={scene.advantageTitleLine2}
+        concepts={scene.concepts}
+        sloganParts={scene.sloganParts}
+        ctaEyebrow={scene.ctaEyebrow}
+        ctaTitleLine1={scene.ctaTitleLine1}
+        ctaTitleLine2={scene.ctaTitleLine2}
+        ctaBody={scene.ctaBody}
+        ctaButton={scene.ctaButton}
+        ctaFooter={scene.ctaFooter}
+        animationFrames={animationFrames}
+      />
+    );
+  }
+
+  throw new Error("Unsupported FDE scene type in the roadmap JSON.");
 };
 
 const FDESceneShell: React.FC<{
@@ -64,12 +107,8 @@ const FDESceneShell: React.FC<{
       extrapolateRight: "clamp",
     },
   );
-  const budget =
-    fdeRoadmapConfig.animationBudgets[
-      scene.key as keyof typeof fdeRoadmapConfig.animationBudgets
-    ];
   const animationWindow = Math.max(1, scene.duration - fadeFrames);
-  const frameMultiplier = Math.max(1, budget / animationWindow);
+  const frameMultiplier = Math.max(1, scene.animationBudget / animationWindow);
 
   return (
     <FDESceneAnimationProvider frameMultiplier={frameMultiplier}>
@@ -87,76 +126,67 @@ const FDESceneShell: React.FC<{
 };
 
 export const FDE2027Roadmap: React.FC<FDE2027RoadmapProps> = ({
-  videoSrc = "reels/1796981660696465.mp4",
+  videoSrc = "reels/fde.MP4",
+  showVideoBackground = true,
+  showProgressTracker = true,
 }) => {
   const { durationInFrames } = useVideoConfig();
   const frame = useCurrentFrame();
   const scenes = buildFDEFrameScenes(fdeRoadmapConfig, durationInFrames);
-  const intro = scenes.find((scene) => scene.key === "intro");
-  const steps = scenes.filter((scene) =>
-    ["step1", "step2", "step3", "step4", "step5"].includes(scene.key),
-  );
-  const outro = scenes.find((scene) => scene.key === "outro");
-
+  const steps = scenes.filter((scene) => scene.type === "step");
   const activeStepIndex = steps.findIndex(
     (scene) => frame >= scene.from && frame < scene.to,
   );
+  const progressSteps = steps.map((scene) => ({
+    id: scene.id,
+    label: scene.trackerLabel,
+    from: scene.from,
+    to: scene.to,
+  }));
 
   return (
     <AbsoluteFill style={{ backgroundColor: "transparent" }}>
-      <OffthreadVideo
-        src={staticFile(videoSrc)}
-        audioStreamIndex={0}
-        muted={false}
-        pauseWhenBuffering
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        volume={1}
-      />
-
-      {activeStepIndex >= 0 ? (
-        <FDEProgressTracker activeIndex={activeStepIndex} />
+      {showVideoBackground ? (
+        <OffthreadVideo
+          src={staticFile(videoSrc)}
+          audioStreamIndex={0}
+          muted={false}
+          pauseWhenBuffering
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          volume={1}
+        />
       ) : null}
 
-      {intro ? (
-        <Sequence
-          from={intro.from}
-          durationInFrames={intro.duration}
-          premountFor={fdeRoadmapConfig.premountFrames}
-        >
-          <FDESceneShell scene={intro}>
-            <FDEIntro />
-          </FDESceneShell>
-        </Sequence>
+      {showProgressTracker && activeStepIndex >= 0 ? (
+        <FDEProgressTracker
+          activeIndex={activeStepIndex}
+          steps={progressSteps}
+        />
       ) : null}
 
-      {steps.map((scene) => {
-        const Component =
-          sceneComponents[scene.key as Exclude<FDESceneKey, "intro" | "outro">];
+      {scenes.map((scene) => {
+        const fadeFrames = Math.min(
+          fdeRoadmapConfig.fadeFrames,
+          Math.floor(scene.duration / 4),
+        );
+        const animationFrames = Math.max(
+          scene.animationBudget,
+          scene.duration - fadeFrames,
+        );
+
         return (
           <Sequence
-            key={scene.key}
+            key={scene.id}
             from={scene.from}
             durationInFrames={scene.duration}
             premountFor={fdeRoadmapConfig.premountFrames}
           >
             <FDESceneShell scene={scene}>
-              <Component />
+              {getSceneContent(scene, animationFrames)}
             </FDESceneShell>
           </Sequence>
         );
       })}
-
-      {outro ? (
-        <Sequence
-          from={outro.from}
-          durationInFrames={outro.duration}
-          premountFor={fdeRoadmapConfig.premountFrames}
-        >
-          <FDESceneShell scene={outro}>
-            <FDEOutro />
-          </FDESceneShell>
-        </Sequence>
-      ) : null}
     </AbsoluteFill>
   );
 };

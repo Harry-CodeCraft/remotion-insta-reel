@@ -1,46 +1,11 @@
 import { Composition, staticFile } from "remotion";
 import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
-import {
-  GlassmorphismReel,
-  calculateGlassReelDuration,
-} from "./compositions/GlassmorphismReel";
 import { RoadmapOverlay } from "./compositions/RoadmapOverlay";
-import { reelCards } from "./data/reelCards";
-import { ReusableTemplateOverlay } from "./compositions/ReusableTemplateOverlay";
 import { FDE2027Roadmap } from "./compositions/FDE2027Roadmap";
-import { FDE_FPS, fdeRoadmapConfig } from "./data/fdeRoadmapConfig";
-
-export const GlassmorphismReelComposition = () => {
-  const cardsStartDelayInFrames = 300; // e.g. 150 for a 5-second delay at 30fps
-  // const backgroundVideoDurationInFrames = 960; // ~32s at 30fps for reels/background.mp4; set to your background video's full length
-  const cardsDurationInFrames = calculateGlassReelDuration(
-    reelCards,
-    12,
-    cardsStartDelayInFrames,
-  );
-
-  return (
-    <Composition
-      id="GlassmorphismReel"
-      component={GlassmorphismReel}
-      durationInFrames={Math.max(
-        cardsDurationInFrames,
-        // backgroundVideoDurationInFrames,
-      )}
-      fps={30}
-      width={1080}
-      height={1920}
-      defaultProps={{
-        cards: reelCards,
-        backgroundVideoSrc: "reels/IMG_5574.MOV",
-        cardTopPercent: 24,
-        cardMaxHeightPercent: 62,
-        showProgress: true,
-        cardsStartDelayInFrames,
-      }}
-    />
-  );
-};
+import {
+  fdeRoadmapConfig,
+  getFDECompositionEndSeconds,
+} from "./data/fdeRoadmapConfig";
 
 export const AI30DayCodingRoadmapComposition = () => {
   return (
@@ -78,39 +43,16 @@ export const AI30DayCodingRoadmapComposition = () => {
   );
 };
 
-export const ReusableTemplateOverlayComposition = () => {
-  return (
-    <Composition
-      id="ReusableTemplateOverlay"
-      component={ReusableTemplateOverlay}
-      durationInFrames={30 * 60}
-      fps={30}
-      width={1080}
-      height={1920}
-      defaultProps={{
-        videoSrc: "reels/fde-talking-head.mp4",
-        templateId: "lower-third" as const,
-        overlayStartFrame: 30,
-        overlayDurationInFrames: 150,
-        primaryText: "John Smith",
-        secondaryText: "Senior Producer",
-        accentColor: "#3b82f6",
-      }}
-    />
-  );
-};
-
 export const FDE2027RoadmapComposition = () => {
-  const defaultVideoSrc = "reels/1796981660696465.mp4";
+  const defaultVideoSrc = "reels/fde.MP4";
+  const compositionEndSeconds = getFDECompositionEndSeconds(fdeRoadmapConfig);
 
   return (
     <Composition
       id="FDE2027Roadmap"
       component={FDE2027Roadmap}
-      durationInFrames={Math.ceil(
-        fdeRoadmapConfig.outro.endSeconds * FDE_FPS,
-      )}
-      fps={FDE_FPS}
+      durationInFrames={Math.ceil(compositionEndSeconds * fdeRoadmapConfig.fps)}
+      fps={fdeRoadmapConfig.fps}
       width={1080}
       height={1920}
       defaultProps={{
@@ -127,18 +69,24 @@ export const FDE2027RoadmapComposition = () => {
         try {
           const videoTracks = await input.getVideoTracks();
           if (videoTracks.length === 0) {
-            throw new Error("The selected source file contains no video track.");
+            throw new Error(
+              "The selected source file contains no video track.",
+            );
           }
 
           const durationInSeconds =
             (await input.getDurationFromMetadata(videoTracks)) ??
             (await input.computeDuration(videoTracks));
           if (!Number.isFinite(durationInSeconds) || durationInSeconds <= 0) {
-            throw new Error("The selected source video has an invalid duration.");
+            throw new Error(
+              "The selected source video has an invalid duration.",
+            );
           }
 
           return {
-            durationInFrames: Math.floor(durationInSeconds * FDE_FPS),
+            durationInFrames: Math.floor(
+              durationInSeconds * fdeRoadmapConfig.fps,
+            ),
           };
         } finally {
           input.dispose();

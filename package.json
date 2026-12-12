@@ -30,7 +30,8 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "render:fde": "npx remotion render src/index.ts FDE2027Roadmap out/fde-2027-roadmap-1.mp4 --codec=h264 --overwrite"
+    "render:fde": "npx remotion render src/index.ts FDE2027Roadmap out/fde-2027-roadmap-2.mp4 --codec=h264 --overwrite",
+    "render:fde-scenes": "node scripts/render-fde-scenes.mjs"
   },
   "allowScripts": {
     "esbuild": false

@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  interpolate,
-  spring,
-  useCurrentFrame,
-  useVideoConfig,
-} from "remotion";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 export const FDE_FONT =
   'Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -25,6 +20,9 @@ export const useFDESceneFrame = () => {
   const multiplier = React.useContext(SceneFrameContext);
   return frame * multiplier;
 };
+
+export const hasDisplayText = (value?: string) =>
+  typeof value === "string" && value.trim().length > 0;
 
 export const FDEGlassCard: React.FC<{
   children: React.ReactNode;
@@ -71,8 +69,8 @@ export const FDEGlassCard: React.FC<{
 };
 
 export const FDEStepHeader: React.FC<{
-  step: string;
-  title: string;
+  step?: string;
+  title?: string;
   accent?: string;
 }> = ({ step, title, accent = "#67e8f9" }) => {
   const frame = useFDESceneFrame();
@@ -82,6 +80,8 @@ export const FDEStepHeader: React.FC<{
     fps,
     config: { damping: 18, stiffness: 105, mass: 0.8 },
   });
+
+  if (!hasDisplayText(step) && !hasDisplayText(title)) return null;
 
   return (
     <div
@@ -98,36 +98,40 @@ export const FDEStepHeader: React.FC<{
         fontFamily: FDE_FONT,
       }}
     >
-      <div
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: 17,
-          display: "grid",
-          placeItems: "center",
-          flexShrink: 0,
-          background: "linear-gradient(145deg,#0ea5e9,#6366f1)",
-          boxShadow: "0 0 28px rgba(14,165,233,0.28)",
-          fontSize: 21,
-          fontWeight: 900,
-        }}
-      >
-        {step}
-      </div>
-      <div
-        style={{
-          minWidth: 0,
-          fontSize: 34,
-          lineHeight: 1,
-          fontWeight: 850,
-          letterSpacing: "-0.04em",
-          color: "#f8fafc",
-          borderBottom: `3px solid ${accent}`,
-          paddingBottom: 10,
-        }}
-      >
-        {title}
-      </div>
+      {hasDisplayText(step) ? (
+        <div
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 17,
+            display: "grid",
+            placeItems: "center",
+            flexShrink: 0,
+            background: "linear-gradient(145deg,#0ea5e9,#6366f1)",
+            boxShadow: "0 0 28px rgba(14,165,233,0.28)",
+            fontSize: 21,
+            fontWeight: 900,
+          }}
+        >
+          {step}
+        </div>
+      ) : null}
+      {hasDisplayText(title) ? (
+        <div
+          style={{
+            minWidth: 0,
+            fontSize: 34,
+            lineHeight: 1,
+            fontWeight: 850,
+            letterSpacing: "-0.04em",
+            color: "#f8fafc",
+            borderBottom: `3px solid ${accent}`,
+            paddingBottom: 10,
+          }}
+        >
+          {title}
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -145,9 +149,7 @@ export const FDEConceptChip: React.FC<{
     config: { damping: 15, stiffness: 145, mass: 0.65 },
   });
   const border =
-    accent === "purple"
-      ? "rgba(167,139,250,0.28)"
-      : "rgba(125,211,252,0.28)";
+    accent === "purple" ? "rgba(167,139,250,0.28)" : "rgba(125,211,252,0.28)";
 
   return (
     <div
@@ -180,88 +182,97 @@ export const FDEConceptChip: React.FC<{
 
 export const FDEProjectCard: React.FC<{
   index: number;
-  title: string;
-  labels: string[];
+  title?: string;
+  labels?: string[];
   delay: number;
-}> = ({ index, title, labels, delay }) => (
-  <FDEGlassCard
-    delay={delay}
-    accent={index === 1 ? "purple" : "cyan"}
-    style={{
-      position: "relative",
-      flex: "1 1 0",
-      minWidth: 0,
-      minHeight: 0,
-      height: 0,
-      padding: "12px 20px",
-      fontFamily: FDE_FONT,
-      display: "flex",
-      alignItems: "center",
-      gap: 16,
-      background:
-        "linear-gradient(145deg, rgba(11,21,38,0.82), rgba(7,12,25,0.88))",
-    }}
-  >
-    <div
+}> = ({ index, title, labels = [], delay }) => {
+  const visibleLabels = labels.filter(hasDisplayText);
+  if (!hasDisplayText(title) && visibleLabels.length === 0) return null;
+
+  return (
+    <FDEGlassCard
+      delay={delay}
+      accent={index === 1 ? "purple" : "cyan"}
       style={{
-        width: 50,
-        height: 50,
-        display: "grid",
-        placeItems: "center",
-        flexShrink: 0,
-        borderRadius: 15,
-        background:
-          index === 1
-            ? "rgba(139,92,246,0.26)"
-            : "rgba(14,165,233,0.22)",
-        color: index === 1 ? "#ddd6fe" : "#bae6fd",
-        fontSize: 20,
-        fontWeight: 900,
-      }}
-    >
-      0{index + 1}
-    </div>
-    <div
-      style={{
-        flex: "0 0 32%",
-        fontSize: 24,
-        lineHeight: 1.2,
-        fontWeight: 850,
-        letterSpacing: "-0.025em",
-        textShadow: "0 1px 5px rgba(2,6,23,0.9)",
-      }}
-    >
-      {title}
-    </div>
-    <div
-      style={{
-        flex: 1,
+        position: "relative",
+        flex: "1 1 0",
         minWidth: 0,
-        display: "grid",
-        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-        alignContent: "center",
-        gap: 7,
+        minHeight: 0,
+        height: 0,
+        padding: "12px 20px",
+        fontFamily: FDE_FONT,
+        display: "flex",
+        alignItems: "center",
+        gap: 16,
+        background:
+          "linear-gradient(145deg, rgba(11,21,38,0.82), rgba(7,12,25,0.88))",
       }}
     >
-      {labels.map((label) => (
-        <span
-          key={label}
+      {hasDisplayText(title) ? (
+        <>
+          <div
+            style={{
+              width: 50,
+              height: 50,
+              display: "grid",
+              placeItems: "center",
+              flexShrink: 0,
+              borderRadius: 15,
+              background:
+                index === 1 ? "rgba(139,92,246,0.26)" : "rgba(14,165,233,0.22)",
+              color: index === 1 ? "#ddd6fe" : "#bae6fd",
+              fontSize: 20,
+              fontWeight: 900,
+            }}
+          >
+            0{index + 1}
+          </div>
+          <div
+            style={{
+              flex: "0 0 32%",
+              fontSize: 24,
+              lineHeight: 1.2,
+              fontWeight: 850,
+              letterSpacing: "-0.025em",
+              textShadow: "0 1px 5px rgba(2,6,23,0.9)",
+            }}
+          >
+            {title}
+          </div>
+        </>
+      ) : null}
+      {visibleLabels.length > 0 ? (
+        <div
           style={{
-            boxSizing: "border-box",
-            padding: "7px 9px",
-            borderRadius: 10,
-            background: "rgba(15,23,42,0.36)",
-            border: "1px solid rgba(148,163,184,0.17)",
-            color: "#cbd5e1",
-            fontSize: 15,
-            lineHeight: 1.15,
-            fontWeight: 700,
-            textAlign: "center",
+            flex: 1,
+            minWidth: 0,
+            display: "grid",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            alignContent: "center",
+            gap: 7,
           }}
         >
-          {label}
-        </span>
-      ))}
-    </div>
-  </FDEGlassCard>
-);
+          {visibleLabels.map((label) => (
+            <span
+              key={label}
+              style={{
+                boxSizing: "border-box",
+                padding: "7px 9px",
+                borderRadius: 10,
+                background: "rgba(15,23,42,0.36)",
+                border: "1px solid rgba(148,163,184,0.17)",
+                color: "#cbd5e1",
+                fontSize: 15,
+                lineHeight: 1.15,
+                fontWeight: 700,
+                textAlign: "center",
+              }}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </FDEGlassCard>
+  );
+};

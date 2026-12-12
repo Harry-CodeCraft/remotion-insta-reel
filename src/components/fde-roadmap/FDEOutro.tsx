@@ -1,104 +1,162 @@
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { FDE_FONT, FDEGlassCard } from "./ui";
+import { interpolate, spring, useVideoConfig } from "remotion";
+import type { FDEOutroSceneConfig } from "../../data/fdeRoadmapConfig";
+import { FDE_FONT, FDEGlassCard, hasDisplayText, useFDESceneFrame } from "./ui";
 
-const concepts = [
-  "COMMUNICATION",
-  "CUSTOMER DISCOVERY",
-  "PROBLEM SOLVING",
-  "PRODUCTION OWNERSHIP",
-];
+type FDEOutroProps = Pick<
+  FDEOutroSceneConfig,
+  | "advantageEyebrow"
+  | "advantageTitleLine1"
+  | "advantageTitleLine2"
+  | "concepts"
+  | "sloganParts"
+  | "ctaEyebrow"
+  | "ctaTitleLine1"
+  | "ctaTitleLine2"
+  | "ctaBody"
+  | "ctaButton"
+  | "ctaFooter"
+> & { animationFrames: number };
 
-export const FDEOutro: React.FC = () => {
-  const frame = useCurrentFrame();
+export const FDEOutro: React.FC<FDEOutroProps> = ({
+  advantageEyebrow,
+  advantageTitleLine1,
+  advantageTitleLine2,
+  concepts,
+  sloganParts,
+  ctaEyebrow,
+  ctaTitleLine1,
+  ctaTitleLine2,
+  ctaBody,
+  ctaButton,
+  ctaFooter,
+  animationFrames,
+}) => {
+  const frame = useFDESceneFrame();
   const { fps } = useVideoConfig();
-  const firstCardOpacity = interpolate(frame, [160, 188], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+  const visibleConcepts = (concepts ?? []).filter(hasDisplayText);
+  const visibleSloganParts = (sloganParts ?? []).filter(hasDisplayText);
+  const hasAdvantageContent =
+    hasDisplayText(advantageEyebrow) ||
+    hasDisplayText(advantageTitleLine1) ||
+    hasDisplayText(advantageTitleLine2) ||
+    visibleConcepts.length > 0 ||
+    visibleSloganParts.length > 0;
+  const hasCtaContent =
+    hasDisplayText(ctaEyebrow) ||
+    hasDisplayText(ctaTitleLine1) ||
+    hasDisplayText(ctaTitleLine2) ||
+    hasDisplayText(ctaBody) ||
+    hasDisplayText(ctaButton) ||
+    hasDisplayText(ctaFooter);
+
+  const titleProgress = spring({
+    frame: Math.max(0, frame - animationFrames * 0.04),
+    fps,
+    config: { damping: 17, stiffness: 120 },
   });
-  const ctaCardOpacity = interpolate(frame, [150, 180], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+  const sloganProgress = spring({
+    frame: Math.max(0, frame - animationFrames * 0.3),
+    fps,
+    config: { damping: 16, stiffness: 125 },
   });
   const ctaProgress = spring({
-    frame: Math.max(0, frame - 155),
+    frame: Math.max(0, frame - animationFrames * 0.45),
     fps,
     config: { damping: 15, stiffness: 105, mass: 0.75 },
   });
+  if (!hasAdvantageContent && !hasCtaContent) return null;
 
   return (
-    <div style={{ position: "absolute", inset: 0, fontFamily: FDE_FONT }}>
-      <div
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "grid",
+        placeItems: "center",
+        fontFamily: FDE_FONT,
+      }}
+    >
+      <FDEGlassCard
+        accent="cyan"
         style={{
-          position: "absolute",
-          inset: 0,
-          display: "grid",
-          placeItems: "center",
-          opacity: firstCardOpacity,
+          position: "relative",
+          left: "auto",
+          top: "auto",
+          width: 936,
+          minHeight: 0,
+          padding: "38px 46px",
+          textAlign: "center",
         }}
       >
-        <FDEGlassCard
-          accent="cyan"
-          style={{
-            position: "relative",
-            left: "auto",
-            top: "auto",
-            width: 936,
-            minHeight: 470,
-            padding: "38px 42px",
-          }}
-        >
+        {hasDisplayText(advantageEyebrow) ? (
           <div
             style={{
               color: "#67e8f9",
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: 850,
               letterSpacing: "0.18em",
+              opacity: titleProgress,
             }}
           >
-            THE FDE ADVANTAGE
+            {advantageEyebrow}
           </div>
+        ) : null}
+        {hasDisplayText(advantageTitleLine1) ||
+        hasDisplayText(advantageTitleLine2) ? (
           <div
             style={{
-              marginTop: 14,
+              marginTop: 10,
               color: "#f8fafc",
               fontSize: 35,
               lineHeight: 1.12,
               fontWeight: 900,
               letterSpacing: "-0.04em",
+              opacity: titleProgress,
+              transform: `translateY(${interpolate(titleProgress, [0, 1], [10, 0])}px)`,
             }}
           >
-            Great FDEs don&apos;t just ship code.
-            <br />
-            <span style={{ color: "#a5f3fc" }}>
-              They solve what matters.
-            </span>
+            {hasDisplayText(advantageTitleLine1) ? advantageTitleLine1 : null}
+            {hasDisplayText(advantageTitleLine1) &&
+            hasDisplayText(advantageTitleLine2) ? (
+              <br />
+            ) : null}
+            {hasDisplayText(advantageTitleLine2) ? (
+              <span style={{ color: "#a5f3fc" }}>{advantageTitleLine2}</span>
+            ) : null}
           </div>
+        ) : null}
+
+        {visibleConcepts.length > 0 ? (
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
               columnGap: 28,
-              rowGap: 2,
-              marginTop: 25,
+              rowGap: 0,
+              marginTop: 18,
+              textAlign: "left",
             }}
           >
-            {concepts.map((concept, index) => {
+            {visibleConcepts.map((concept, index) => {
               const progress = spring({
-                frame: frame - 18 - index * 9,
+                frame: Math.max(
+                  0,
+                  frame - animationFrames * (0.12 + index * 0.025),
+                ),
                 fps,
                 config: { damping: 16, stiffness: 125 },
               });
               return (
                 <div
-                  key={concept}
+                  key={`${concept}-${index}`}
                   style={{
-                    minHeight: 48,
+                    minHeight: 44,
                     display: "flex",
                     alignItems: "center",
                     gap: 12,
                     borderBottom:
-                      index < concepts.length - 2
+                      index < visibleConcepts.length - 2
                         ? "1px solid rgba(148,163,184,0.14)"
                         : undefined,
                     color: "#e2e8f0",
@@ -124,128 +182,139 @@ export const FDEOutro: React.FC = () => {
               );
             })}
           </div>
+        ) : null}
+
+        {visibleSloganParts.length > 0 ? (
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               gap: 17,
-              marginTop: 30,
+              marginTop: 18,
               color: "#f8fafc",
-              fontSize: 34,
+              fontSize: 30,
               lineHeight: 1,
               fontWeight: 950,
               letterSpacing: "0.015em",
-              opacity: interpolate(frame, [70, 95], [0, 1], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              }),
+              opacity: sloganProgress,
             }}
           >
-            <span style={{ color: "#67e8f9" }}>BUILD.</span>
-            <span style={{ color: "#a78bfa" }}>DEPLOY.</span>
-            <span>SOLVE.</span>
+            {visibleSloganParts.map((part, index) => (
+              <span
+                key={`${part}-${index}`}
+                style={{
+                  color:
+                    index === 0
+                      ? "#67e8f9"
+                      : index === 1
+                        ? "#a78bfa"
+                        : "#f8fafc",
+                }}
+              >
+                {part}
+              </span>
+            ))}
           </div>
-        </FDEGlassCard>
-      </div>
+        ) : null}
 
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "grid",
-          placeItems: "center",
-          opacity: ctaCardOpacity,
-          transform: `translateY(${interpolate(ctaProgress, [0, 1], [16, 0])}px)`,
-        }}
-      >
-        <FDEGlassCard
-          accent="purple"
-          style={{
-            position: "relative",
-            left: "auto",
-            top: "auto",
-            width: 936,
-            minHeight: 390,
-            padding: "46px 54px",
-            textAlign: "center",
-            borderColor: "rgba(167,139,250,0.42)",
-            background:
-              "linear-gradient(145deg, rgba(20,18,42,0.88), rgba(7,12,25,0.9))",
-            boxShadow:
-              "0 22px 54px rgba(2,6,23,0.36), 0 0 44px rgba(139,92,246,0.14), inset 0 1px 0 rgba(255,255,255,0.1)",
-          }}
-        >
+        {hasAdvantageContent && hasCtaContent ? (
           <div
             style={{
+              height: 1,
+              margin: "20px 0 18px",
+              background: "rgba(125,211,252,0.2)",
+            }}
+          />
+        ) : null}
+
+        {hasDisplayText(ctaEyebrow) ? (
+          <div
+            style={{
+              marginTop: hasAdvantageContent ? 0 : 10,
               color: "#c4b5fd",
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 850,
               letterSpacing: "0.2em",
+              opacity: ctaProgress,
             }}
           >
-            YOUR NEXT MOVE
+            {ctaEyebrow}
           </div>
+        ) : null}
+        {hasDisplayText(ctaTitleLine1) || hasDisplayText(ctaTitleLine2) ? (
           <div
             style={{
-              marginTop: 18,
+              marginTop: 10,
               color: "#f8fafc",
-              fontSize: 39,
+              fontSize: 36,
               lineHeight: 1.12,
               fontWeight: 900,
               letterSpacing: "-0.045em",
+              opacity: ctaProgress,
             }}
           >
-            Want the complete
-            <br />
-            <span style={{ color: "#a5f3fc" }}>FDE roadmap?</span>
+            {hasDisplayText(ctaTitleLine1) ? ctaTitleLine1 : null}
+            {hasDisplayText(ctaTitleLine1) && hasDisplayText(ctaTitleLine2) ? (
+              <br />
+            ) : null}
+            {hasDisplayText(ctaTitleLine2) ? (
+              <span style={{ color: "#a5f3fc" }}>{ctaTitleLine2}</span>
+            ) : null}
           </div>
+        ) : null}
+        {hasDisplayText(ctaBody) ? (
           <div
             style={{
               maxWidth: 690,
-              margin: "20px auto 0",
+              margin: "12px auto 0",
               color: "#cbd5e1",
-              fontSize: 21,
-              lineHeight: 1.45,
+              fontSize: 19,
+              lineHeight: 1.4,
               fontWeight: 550,
+              opacity: ctaProgress,
             }}
           >
-            Comment below and get the full roadmap sent directly to your DM.
+            {ctaBody}
           </div>
+        ) : null}
+        {hasDisplayText(ctaButton) ? (
           <div
             style={{
               width: "fit-content",
-              margin: "27px auto 0",
-              padding: "14px 28px",
+              margin: "18px auto 0",
+              padding: "12px 26px",
               borderRadius: 16,
               border: "1px solid rgba(103,232,249,0.42)",
               background:
                 "linear-gradient(100deg,rgba(8,145,178,0.3),rgba(109,40,217,0.28))",
               boxShadow: "0 0 28px rgba(34,211,238,0.16)",
               color: "#f8fafc",
-              fontSize: 24,
+              fontSize: 23,
               fontWeight: 900,
               letterSpacing: "0.08em",
               opacity: ctaProgress,
               transform: `scale(${interpolate(ctaProgress, [0, 1], [0.96, 1])})`,
             }}
           >
-            COMMENT &quot;FDE&quot;
+            {ctaButton}
           </div>
+        ) : null}
+        {hasDisplayText(ctaFooter) ? (
           <div
             style={{
-              marginTop: 18,
+              marginTop: 12,
               color: "#94a3b8",
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: 650,
               letterSpacing: "0.04em",
               opacity: ctaProgress,
             }}
           >
-            BUILD YOUR FUTURE IN THE FIELD.
+            {ctaFooter}
           </div>
-        </FDEGlassCard>
-      </div>
+        ) : null}
+      </FDEGlassCard>
     </div>
   );
 };

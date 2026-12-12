@@ -1,6 +1,4 @@
-# Glassmorphism Reel (Remotion)
-
-Reusable Remotion template for an Instagram-style 9:16 reel with animated frosted-glass cards over a full-screen background video.
+# Remotion Video Compositions
 
 ## Setup
 
@@ -8,30 +6,20 @@ Reusable Remotion template for an Instagram-style 9:16 reel with animated froste
 npm i
 ```
 
-Add your background video at `public/reels/background.mp4` (or update `backgroundVideoSrc` in [src/Composition.tsx](src/Composition.tsx)). Large media files are git-ignored by default.
-
 ## Preview
 
 ```console
 npm run dev
 ```
 
-Opens Remotion Studio with the `GlassmorphismReel` composition.
+Remotion Studio contains the `FDE2027Roadmap` and `AI30DayCodingRoadmap`
+compositions.
 
-The `AI30DayCodingRoadmap` composition uses `public/reels/IMG_5574.MOV` as its
-full-length video and audio base, with transparent animated overlays. Change
-`videoSrc`, `videoDurationSeconds`, and the scene start/end times in
-[src/Composition.tsx](src/Composition.tsx) to use another recording or adjust
-the four sections. After `showcaseEndSeconds`, the roadmap overlays are replaced
-by the separate CTA outro while the source video continues.
-Scene animations automatically speed up when needed to finish within their
-configured time windows.
+The `AI30DayCodingRoadmap` composition uses a source video with transparent
+animated overlays. Adjust its video, duration, and scene timings in
+[src/Composition.tsx](src/Composition.tsx).
 
 ## Render
-
-```console
-npx remotion render src/index.ts GlassmorphismReel out/glassmorphism-reel.mp4 --codec=h264 --overwrite
-```
 
 Render the coding-roadmap overlay:
 
@@ -45,44 +33,30 @@ Render the FDE roadmap:
 npm run render:fde
 ```
 
+Export transparent PNGs of each enabled intro and step scene (without the
+source video or progress tracker):
+
+```console
+npm run render:fde-scenes
+```
+
+The PNGs are written to `out/fde-scenes/` using each scene's JSON `id`.
+
 For `FDE2027Roadmap`, the source video is selected in
 [src/Composition.tsx](src/Composition.tsx). Its duration is read from the
 selected video's metadata automatically; you do not need to set
-`videoDurationSeconds`. Edit phase boundaries in
-[src/data/fdeRoadmapConfig.ts](src/data/fdeRoadmapConfig.ts). Any scenes that
-extend beyond the source video are clipped at its end.
-
-## Customize
-
-- **Cards/content/timing:** edit [src/data/reelCards.ts](src/data/reelCards.ts). Each card supports `duration` (frames @ 30fps), optional `startFrame`/`startSec`, `overlapAfter`, and `excludeFromProgress`.
-- **Composition settings:** edit [src/Composition.tsx](src/Composition.tsx) for `cardsStartDelayInFrames`, `backgroundVideoDurationInFrames`, `backgroundVideoSrc`, card position/size, and progress visibility.
-- **Glass UI:** see [src/components/glass/](src/components/glass/) and [src/compositions/GlassmorphismReel.tsx](src/compositions/GlassmorphismReel.tsx).
-
-## Reusable video + template overlays
-
-Use the `ReusableTemplateOverlay` composition in Remotion Studio:
-
-1. Put a new MP4/MOV file under `public/reels/`.
-2. Set `videoSrc` to `reels/filename.mp4`.
-3. Select `templateId`: `lower-third`, `animated-text`, `typewriter-subtitle`,
-   `chapter-title`, `quote-card`, `subscribe-reminder`, `notification-pop`,
-   or `end-card`.
-4. Set `overlayStartFrame`, `overlayDurationInFrames`, `primaryText`,
-   `secondaryText`, and `accentColor`.
-
-The composition and registry are in
-[src/compositions/ReusableTemplateOverlay.tsx](src/compositions/ReusableTemplateOverlay.tsx)
-and [src/templates/reusableTemplates.ts](src/templates/reusableTemplates.ts).
-
-### Template review
-
-Keep the reusable overlay set above. The remaining files under
-`src/components/templates/` are mainly standalone demos, charts, transitions,
-or decorative effects. Some use fixed text, external image URLs,
-browser-only CSS animations, or Next.js-specific APIs, so convert those
-templates to deterministic Remotion props and frame calculations before using
-them in production. Remove duplicate logo reveal variants and chart/effect
-variants unless they are part of a planned visual style.
+`videoDurationSeconds`. Configure FDE scenes, their text, enabled state, start
+and end times, and animation budgets in
+[src/data/fdeRoadmap.json](src/data/fdeRoadmap.json). Add, remove, or disable
+scene entries there. To add a step, copy a `"type": "step"` entry and set its
+`layout` to `"checklist"` or `"projects"`; its title, tracker label, and topics
+or projects are read from the JSON. Set `enabled` to include or omit intro,
+steps, or outro. Keep enabled scenes contiguous by setting each scene's
+`startSeconds` to the previous enabled scene's `endSeconds`. Scenes extending
+beyond the source are clipped at its end. The current short-video config ends
+the five steps at 6.8 seconds. Text properties and topic/project arrays are
+optional; omitted or empty text is not rendered, and a scene with no text is
+hidden.
 
 ## Quality check
 
