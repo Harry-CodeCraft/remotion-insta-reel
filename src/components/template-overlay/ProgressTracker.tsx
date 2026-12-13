@@ -1,23 +1,20 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { fdeRoadmapConfig } from "../../data/fdeRoadmapConfig";
-import { FDE_FONT, hasDisplayText } from "./ui";
+import type {
+  TemplateOverlayFrameScene,
+  TemplateOverlayTrackerConfig,
+} from "../../data/templateOverlayConfig";
 
-export type FDETrackerStep = {
-  id: string;
-  label?: string;
-  from: number;
-  to: number;
-};
-
-export const FDEProgressTracker: React.FC<{
+export const ProgressTracker: React.FC<{
   activeIndex: number;
-  steps: FDETrackerStep[];
-}> = ({ activeIndex, steps }) => {
+  steps: TemplateOverlayFrameScene[];
+  config?: TemplateOverlayTrackerConfig;
+}> = ({ activeIndex, steps, config }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const activeStep = steps[activeIndex];
-  if (!activeStep) return null;
+  if (!activeStep || config?.enabled === false) return null;
+
   const labelFontSize = Math.max(10, Math.min(16, 80 / steps.length));
 
   return (
@@ -25,13 +22,12 @@ export const FDEProgressTracker: React.FC<{
       style={{
         position: "absolute",
         zIndex: 20,
-        top: fdeRoadmapConfig.tracker.top,
-        left: fdeRoadmapConfig.tracker.left,
-        right: fdeRoadmapConfig.tracker.right,
+        top: config?.top ?? 255,
+        left: config?.left ?? 72,
+        right: config?.right ?? 72,
         display: "grid",
         gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`,
-        gap: 8,
-        fontFamily: FDE_FONT,
+        gap: config?.gap ?? 8,
         pointerEvents: "none",
       }}
     >
@@ -68,12 +64,12 @@ export const FDEProgressTracker: React.FC<{
           >
             <div
               style={{
-                height: 5,
+                height: config?.height ?? 5,
                 borderRadius: 999,
                 overflow: "hidden",
-                background: "rgba(148,163,184,0.18)",
+                background: config?.inactiveColor ?? "rgba(148,163,184,0.18)",
                 border: active
-                  ? "1px solid rgba(125,211,252,0.26)"
+                  ? `1px solid ${config?.activeBorderColor ?? "rgba(125,211,252,0.26)"}`
                   : "1px solid transparent",
               }}
             >
@@ -83,21 +79,25 @@ export const FDEProgressTracker: React.FC<{
                   height: "100%",
                   borderRadius: 999,
                   background: complete
-                    ? "rgba(125,211,252,0.48)"
-                    : "linear-gradient(90deg,#22d3ee,#6366f1)",
-                  boxShadow: active ? "0 0 12px rgba(34,211,238,0.55)" : "none",
+                    ? (config?.completedColor ??
+                      "rgba(125,211,252,0.48)")
+                    : (config?.activeColor ??
+                      "linear-gradient(90deg,#22d3ee,#6366f1)"),
+                  boxShadow: active
+                    ? (config?.activeBoxShadow ?? "0 0 12px rgba(34,211,238,0.55)")
+                    : "none",
                 }}
               />
             </div>
-            {hasDisplayText(step.label) ? (
+            {step.trackerLabel?.trim() ? (
               <div
                 style={{
                   marginTop: 7,
                   color: active
-                    ? "#e0f2fe"
+                    ? (config?.activeLabelColor ?? "#e0f2fe")
                     : complete
-                      ? "#94a3b8"
-                      : "rgba(148,163,184,0.68)",
+                      ? (config?.completedLabelColor ?? "#94a3b8")
+                      : (config?.labelColor ?? "rgba(148,163,184,0.68)"),
                   fontSize: labelFontSize,
                   lineHeight: 1.2,
                   fontWeight: active ? 850 : 700,
@@ -105,7 +105,7 @@ export const FDEProgressTracker: React.FC<{
                   whiteSpace: "normal",
                 }}
               >
-                {step.label}
+                {step.trackerLabel}
               </div>
             ) : null}
           </div>

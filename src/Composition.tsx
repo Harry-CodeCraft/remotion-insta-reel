@@ -1,11 +1,11 @@
 import { Composition, staticFile } from "remotion";
 import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
 import { RoadmapOverlay } from "./compositions/RoadmapOverlay";
-import { FDE2027Roadmap } from "./compositions/FDE2027Roadmap";
+import { TemplateOverlay } from "./compositions/TemplateOverlay";
 import {
-  fdeRoadmapConfig,
-  getFDECompositionEndSeconds,
-} from "./data/fdeRoadmapConfig";
+  templateOverlayConfig,
+} from "./data/templateOverlayConfig";
+import { getTemplateOverlayEndSeconds } from "./data/templateOverlayRuntime";
 
 export const AI30DayCodingRoadmapComposition = () => {
   return (
@@ -43,16 +43,19 @@ export const AI30DayCodingRoadmapComposition = () => {
   );
 };
 
-export const FDE2027RoadmapComposition = () => {
-  const defaultVideoSrc = "reels/fde.MP4";
-  const compositionEndSeconds = getFDECompositionEndSeconds(fdeRoadmapConfig);
+export const TemplateOverlayComposition = () => {
+  const defaultVideoSrc = templateOverlayConfig.videoSrc;
+  const compositionEndSeconds =
+    getTemplateOverlayEndSeconds(templateOverlayConfig);
 
   return (
     <Composition
-      id="FDE2027Roadmap"
-      component={FDE2027Roadmap}
-      durationInFrames={Math.ceil(compositionEndSeconds * fdeRoadmapConfig.fps)}
-      fps={fdeRoadmapConfig.fps}
+      id="TemplateOverlay"
+      component={TemplateOverlay}
+      durationInFrames={Math.ceil(
+        compositionEndSeconds * templateOverlayConfig.fps,
+      )}
+      fps={templateOverlayConfig.fps}
       width={1080}
       height={1920}
       defaultProps={{
@@ -85,7 +88,7 @@ export const FDE2027RoadmapComposition = () => {
 
           return {
             durationInFrames: Math.floor(
-              durationInSeconds * fdeRoadmapConfig.fps,
+              durationInSeconds * templateOverlayConfig.fps,
             ),
           };
         } finally {

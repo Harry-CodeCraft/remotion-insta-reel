@@ -30,8 +30,10 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "render:fde": "npx remotion render src/index.ts FDE2027Roadmap out/fde-2027-roadmap-2.mp4 --codec=h264 --overwrite",
-    "render:fde-scenes": "node scripts/render-fde-scenes.mjs"
+    "render:template-overlay": "npx remotion render src/index.ts TemplateOverlay out/template-overlay.mp4 --codec=h264 --overwrite",
+    "render:fde": "npx remotion render src/index.ts TemplateOverlay out/fde-2027-roadmap-2.mp4 --codec=h264 --overwrite",
+    "render:template-scenes": "node scripts/render-template-scenes.mjs",
+    "render:fde-scenes": "npm run render:template-scenes"
   },
   "allowScripts": {
     "esbuild": false

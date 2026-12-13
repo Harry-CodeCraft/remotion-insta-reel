@@ -12,7 +12,7 @@ npm i
 npm run dev
 ```
 
-Remotion Studio contains the `FDE2027Roadmap` and `AI30DayCodingRoadmap`
+Remotion Studio contains the `TemplateOverlay` and `AI30DayCodingRoadmap`
 compositions.
 
 The `AI30DayCodingRoadmap` composition uses a source video with transparent
@@ -33,30 +33,46 @@ Render the FDE roadmap:
 npm run render:fde
 ```
 
-Export transparent PNGs of each enabled intro and step scene (without the
-source video or progress tracker):
+Render the generic template composition:
 
 ```console
-npm run render:fde-scenes
+npm run render:template-overlay
 ```
 
-The PNGs are written to `out/fde-scenes/` using each scene's JSON `id`.
+Export transparent PNGs of each enabled intro and step scene without the source
+video or progress tracker:
 
-For `FDE2027Roadmap`, the source video is selected in
-[src/Composition.tsx](src/Composition.tsx). Its duration is read from the
-selected video's metadata automatically; you do not need to set
-`videoDurationSeconds`. Configure FDE scenes, their text, enabled state, start
-and end times, and animation budgets in
-[src/data/fdeRoadmap.json](src/data/fdeRoadmap.json). Add, remove, or disable
-scene entries there. To add a step, copy a `"type": "step"` entry and set its
-`layout` to `"checklist"` or `"projects"`; its title, tracker label, and topics
-or projects are read from the JSON. Set `enabled` to include or omit intro,
-steps, or outro. Keep enabled scenes contiguous by setting each scene's
-`startSeconds` to the previous enabled scene's `endSeconds`. Scenes extending
-beyond the source are clipped at its end. The current short-video config ends
-the five steps at 6.8 seconds. Text properties and topic/project arrays are
-optional; omitted or empty text is not rendered, and a scene with no text is
-hidden.
+```console
+npm run render:template-scenes
+```
+
+PNGs are written to `out/template-scenes/`, named from each scene's configured
+`id`.
+
+The template's current FDE-roadmap content is configured in the typed
+[src/data/templateOverlayConfig.ts](src/data/templateOverlayConfig.ts) object.
+Add, remove, or disable scenes there. Each scene's `type`, timing, ID, and
+ordered `blocks` come from this object. The exported TypeScript types provide
+editor suggestions for each block type and its allowed fields. Blocks can be
+headings, subheadings, paragraphs, images, bullets, chips, dividers, or nested
+groups; their order in `blocks` is their render order. Use each block's `style`
+object and the scene's `style` object to set CSS styles. Omit a block or its
+content to hide it. Local image paths are relative to `public/`.
+
+For example, block order controls hierarchy:
+
+```ts
+blocks: [
+  { type: "image", src: "images/diagram.png" },
+  { type: "heading", text: "Build with AI" },
+  { type: "paragraph", text: "Turn ideas into working products." },
+  { type: "chips", items: ["RAG", "Agents", "MCP"] },
+],
+```
+
+The source video's duration is read from its metadata automatically. Scenes
+that extend beyond the video are clipped at its end. `render:fde` and
+`render:fde-scenes` remain available as aliases for the current FDE preset.
 
 ## Quality check
 
