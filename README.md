@@ -39,6 +39,9 @@ Render the generic template composition:
 npm run render:template-overlay
 ```
 
+`TemplateOverlay` uses Instagram portrait feed-post dimensions (1080 × 1350,
+4:5). The coding-roadmap composition keeps its separate 1080 × 1920 canvas.
+
 Export transparent PNGs of each enabled intro and step scene without the source
 video or progress tracker:
 

@@ -101,8 +101,20 @@ const ContentBlock: React.FC<{
   }
 
   if (block.type === "image") {
+    const imageStyle = block.style ?? {};
+    const imageLayoutStyle: TemplateOverlayStyle = {
+      width: imageStyle.width,
+      flex: imageStyle.flex,
+      flexBasis: imageStyle.flexBasis,
+      flexGrow: imageStyle.flexGrow,
+      flexShrink: imageStyle.flexShrink,
+      minWidth: imageStyle.minWidth,
+      maxWidth: imageStyle.maxWidth,
+      alignSelf: imageStyle.alignSelf,
+    };
+
     return (
-      <div style={getAnimatedStyle(undefined, progress)}>
+      <div style={getAnimatedStyle(imageLayoutStyle, progress)}>
         <Img
           src={resolveImageSrc(block.src ?? "")}
           alt={block.alt}
@@ -112,6 +124,7 @@ const ContentBlock: React.FC<{
             height: "auto",
             objectFit: "cover",
             ...block.style,
+            width: "100%",
           }}
         />
       </div>

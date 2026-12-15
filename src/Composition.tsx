@@ -57,7 +57,7 @@ export const TemplateOverlayComposition = () => {
       )}
       fps={templateOverlayConfig.fps}
       width={1080}
-      height={1920}
+      height={1350}
       defaultProps={{
         videoSrc: defaultVideoSrc,
       }}
