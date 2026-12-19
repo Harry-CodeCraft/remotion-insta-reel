@@ -1,6 +1,7 @@
 import React from "react";
 import {
   Img,
+  OffthreadVideo,
   interpolate,
   spring,
   staticFile,
@@ -10,7 +11,10 @@ import type {
   TemplateOverlayBlock,
   TemplateOverlayStyle,
 } from "../../data/templateOverlayConfig";
-import { useTemplateSceneFrame } from "./SceneAnimation";
+import {
+  useTemplateSceneAnimationsEnabled,
+  useTemplateSceneFrame,
+} from "./SceneAnimation";
 
 const hasDisplayText = (value?: string) =>
   typeof value === "string" && value.trim().length > 0;
@@ -22,6 +26,7 @@ export const hasRenderableContent = (block: TemplateOverlayBlock): boolean => {
     case "paragraph":
       return hasDisplayText(block.text);
     case "image":
+    case "video":
       return hasDisplayText(block.src);
     case "bullets":
     case "chips":
@@ -51,11 +56,14 @@ const ContentBlock: React.FC<{
 }> = ({ block, index }) => {
   const frame = useTemplateSceneFrame();
   const { fps } = useVideoConfig();
-  const progress = spring({
-    frame: Math.max(0, frame - (block.delayFrames ?? index * 6)),
-    fps,
-    config: { damping: 17, stiffness: 125, mass: 0.72 },
-  });
+  const animate = useTemplateSceneAnimationsEnabled();
+  const progress = animate
+    ? spring({
+        frame: Math.max(0, frame - (block.delayFrames ?? index * 6)),
+        fps,
+        config: { damping: 17, stiffness: 125, mass: 0.72 },
+      })
+    : 1;
   if (!hasRenderableContent(block)) return null;
 
   if (
@@ -131,6 +139,50 @@ const ContentBlock: React.FC<{
     );
   }
 
+  if (block.type === "video") {
+    const videoStyle = block.style ?? {};
+    const startFrom =
+      block.startSeconds !== undefined
+        ? Math.round(block.startSeconds * fps)
+        : block.startFrom;
+    const endAt =
+      block.endSeconds !== undefined
+        ? Math.round(block.endSeconds * fps)
+        : block.endAt;
+    const videoLayoutStyle: TemplateOverlayStyle = {
+      width: videoStyle.width,
+      flex: videoStyle.flex,
+      flexBasis: videoStyle.flexBasis,
+      flexGrow: videoStyle.flexGrow,
+      flexShrink: videoStyle.flexShrink,
+      minWidth: videoStyle.minWidth,
+      maxWidth: videoStyle.maxWidth,
+      alignSelf: videoStyle.alignSelf,
+    };
+
+    return (
+      <div style={getAnimatedStyle(videoLayoutStyle, progress)}>
+        <OffthreadVideo
+          src={resolveImageSrc(block.src ?? "")}
+          muted={block.muted ?? true}
+          volume={block.volume}
+          playbackRate={block.playbackRate}
+          startFrom={startFrom}
+          endAt={endAt}
+          pauseWhenBuffering
+          style={{
+            display: "block",
+            maxWidth: "100%",
+            height: "auto",
+            objectFit: "cover",
+            ...videoStyle,
+            width: "100%",
+          }}
+        />
+      </div>
+    );
+  }
+
   if (block.type === "bullets") {
     const items = (block.items ?? []).filter(hasDisplayText);
     const marker = block.marker ?? "dot";
@@ -138,14 +190,16 @@ const ContentBlock: React.FC<{
     return (
       <div style={getAnimatedStyle(block.style, progress)}>
         {items.map((item, itemIndex) => {
-          const itemProgress = spring({
-            frame: Math.max(
-              0,
-              frame - (block.delayFrames ?? index * 6) - itemIndex * 5,
-            ),
-            fps,
-            config: { damping: 17, stiffness: 125, mass: 0.72 },
-          });
+          const itemProgress = animate
+            ? spring({
+                frame: Math.max(
+                  0,
+                  frame - (block.delayFrames ?? index * 6) - itemIndex * 5,
+                ),
+                fps,
+                config: { damping: 17, stiffness: 125, mass: 0.72 },
+              })
+            : 1;
           const markerContent =
             marker === "check"
               ? "✓"

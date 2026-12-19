@@ -42,15 +42,24 @@ npm run render:template-overlay
 `TemplateOverlay` uses Instagram portrait feed-post dimensions (1080 × 1350,
 4:5). The coding-roadmap composition keeps its separate 1080 × 1920 canvas.
 
-Export transparent PNGs of each enabled intro and step scene without the source
-video or progress tracker:
+Export configured intro, step, and outro scenes without the source video or
+progress tracker:
 
 ```console
 npm run render:template-scenes
 ```
 
-PNGs are written to `out/template-scenes/`, named from each scene's configured
-`id`.
+Set `sceneExport.format` in
+`src/data/templateOverlayConfig.ts` to `"gif"`, `"mp4"`, or `"png"` (default).
+GIF and MP4 exports can also set `scale`, `everyNthFrame`, and `animateOverlays`.
+`animateOverlays` defaults to `false` for scene exports, keeping text and layout
+still while video blocks continue playing.
+Set `sceneExport.sceneIds` to limit exports to specific enabled scene IDs;
+omit it to export every enabled scene.
+
+Files are written to `out/template-scenes/`, named from each scene's configured
+`id` with the selected extension. With `format: "mp4"`, this creates a separate
+H.264 MP4 for each selected scene rather than combining the scenes into one file.
 
 The template's current FDE-roadmap content is configured in the typed
 [src/data/templateOverlayConfig.ts](src/data/templateOverlayConfig.ts) object.

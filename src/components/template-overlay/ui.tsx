@@ -20,7 +20,7 @@ const CARD_STYLE: TemplateOverlayStyle = {
   border: "1px solid rgba(125,211,252,0.34)",
   borderRadius: 22,
   background:
-    "linear-gradient(145deg, rgba(11,21,38,0.82), rgba(7,12,25,0.88))",
+    "linear-gradient(145deg, rgba(11,21,38,0.94), rgba(7,12,25,0.97))",
   boxShadow:
     "0 18px 44px rgba(2,6,23,0.28), inset 0 1px 0 rgba(255,255,255,0.09)",
   backdropFilter: "blur(18px) saturate(1.12)",

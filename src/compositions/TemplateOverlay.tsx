@@ -24,12 +24,15 @@ export type TemplateOverlayProps = {
   videoSrc?: string;
   showVideoBackground?: boolean;
   showProgressTracker?: boolean;
+  animateOverlays?: boolean;
+  sceneIds?: string[];
 };
 
 const TemplateSceneShell: React.FC<{
   scene: TemplateOverlayFrameScene;
+  animateOverlays: boolean;
   children: React.ReactNode;
-}> = ({ scene, children }) => {
+}> = ({ scene, animateOverlays, children }) => {
   const frame = useCurrentFrame();
   const fadeFrames = Math.min(
     templateOverlayConfig.fadeFrames,
@@ -40,14 +43,19 @@ const TemplateSceneShell: React.FC<{
     1,
     scene.animationBudget / animationWindow,
   );
-  const opacity = getSceneFadeOpacity(
-    frame,
-    scene.duration,
-    templateOverlayConfig.fadeFrames,
-  );
+  const opacity = animateOverlays
+    ? getSceneFadeOpacity(
+        frame,
+        scene.duration,
+        templateOverlayConfig.fadeFrames,
+      )
+    : 1;
 
   return (
-    <TemplateSceneAnimationProvider frameMultiplier={frameMultiplier}>
+    <TemplateSceneAnimationProvider
+      frameMultiplier={frameMultiplier}
+      animate={animateOverlays}
+    >
       <AbsoluteFill
         style={{
           opacity,
@@ -65,13 +73,19 @@ export const TemplateOverlay: React.FC<TemplateOverlayProps> = ({
   videoSrc = templateOverlayConfig.videoSrc,
   showVideoBackground = true,
   showProgressTracker = true,
+  animateOverlays = true,
+  sceneIds,
 }) => {
   const { durationInFrames } = useVideoConfig();
   const frame = useCurrentFrame();
   const scenes = buildTemplateOverlayFrameScenes(
     templateOverlayConfig,
     durationInFrames,
-  ).filter((scene) => (scene.blocks ?? []).some(hasRenderableContent));
+  ).filter(
+    (scene) =>
+      (!sceneIds || sceneIds.includes(scene.id)) &&
+      (scene.blocks ?? []).some(hasRenderableContent),
+  );
   const steps = scenes.filter((scene) => scene.type === "step");
   const activeStepIndex = steps.findIndex(
     (scene) => frame >= scene.from && frame < scene.to,
@@ -105,7 +119,10 @@ export const TemplateOverlay: React.FC<TemplateOverlayProps> = ({
           durationInFrames={scene.duration}
           premountFor={templateOverlayConfig.premountFrames}
         >
-          <TemplateSceneShell scene={scene}>
+          <TemplateSceneShell
+            scene={scene}
+            animateOverlays={animateOverlays}
+          >
             <TemplateScene
               scene={scene}
               fontFamily={templateOverlayConfig.fontFamily}

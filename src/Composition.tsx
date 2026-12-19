@@ -62,7 +62,10 @@ export const TemplateOverlayComposition = () => {
         videoSrc: defaultVideoSrc,
       }}
       calculateMetadata={async ({ props }) => {
-        const propsWithVideoSrc = props as { videoSrc?: string };
+        const propsWithVideoSrc = props as {
+          videoSrc?: string;
+          showVideoBackground?: boolean;
+        };
         const videoSrc = propsWithVideoSrc.videoSrc ?? defaultVideoSrc;
         const input = new Input({
           formats: ALL_FORMATS,
@@ -86,10 +89,21 @@ export const TemplateOverlayComposition = () => {
             );
           }
 
+          const sourceDurationInFrames = Math.floor(
+            durationInSeconds * templateOverlayConfig.fps,
+          );
+          const durationInFrames =
+            propsWithVideoSrc.showVideoBackground === false
+              ? Math.max(
+                  sourceDurationInFrames,
+                  Math.ceil(
+                    compositionEndSeconds * templateOverlayConfig.fps,
+                  ),
+                )
+              : sourceDurationInFrames;
+
           return {
-            durationInFrames: Math.floor(
-              durationInSeconds * templateOverlayConfig.fps,
-            ),
+            durationInFrames,
           };
         } finally {
           input.dispose();
